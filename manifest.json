@@ -1,32 +1,16 @@
 {
   "name": "MFA.RIZ AppStore",
   "short_name": "MFA.RIZ AppStore",
-  "description": "Katalog & Order Web Aplikasi",
-  "start_url": "./?source=pwa",
-  "scope": "./",
+  "start_url": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#09090b",
   "theme_color": "#09090b",
-  "lang": "id",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/icon-512.png",
+      "src": "./icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/icon-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
