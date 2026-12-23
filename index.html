@@ -22,9 +22,45 @@
 </head>
 <body>
   <iframe
+    id="gasFrame"
     src="https://script.google.com/macros/s/AKfycbwOmpyTV3JLzrk0WHX8v6B-ImQvmHHS7As5LX1QC64vIe9JU2daBD2qJyv-Z9bnCmpR7Q/exec"
     allow="geolocation; camera; clipboard-write"></iframe>
   <script>
+    const PWA_SESSION_KEY = 'pwa_appstore_buyer_session';
+    const iframe = document.getElementById('gasFrame');
+
+    function sendSavedSessionToIframe() {
+      try {
+        const raw = localStorage.getItem(PWA_SESSION_KEY);
+        if (!raw) return;
+        const session = JSON.parse(raw);
+        if (session && session.hp && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: 'RESTORE_BUYER', session: session }, '*');
+        }
+      } catch (_) {}
+    }
+
+    // Kirim sesi saat iframe selesai dimuat
+    iframe.addEventListener('load', sendSavedSessionToIframe);
+
+    // Terima perintah simpan / hapus / minta sesi dari dalam Google Apps Script
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+
+      if (data.type === 'SAVE_BUYER' && data.session) {
+        try {
+          localStorage.setItem(PWA_SESSION_KEY, JSON.stringify(data.session));
+        } catch (_) {}
+      } else if (data.type === 'CLEAR_BUYER') {
+        try {
+          localStorage.removeItem(PWA_SESSION_KEY);
+        } catch (_) {}
+      } else if (data.type === 'REQUEST_BUYER') {
+        sendSavedSessionToIframe();
+      }
+    });
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
