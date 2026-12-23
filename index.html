@@ -40,8 +40,13 @@
       } catch (_) {}
     }
 
-    // Kirim sesi saat iframe selesai dimuat
-    iframe.addEventListener('load', sendSavedSessionToIframe);
+    // Kirim sesi saat iframe selesai dimuat + retry berkala untuk mengatasi 2 lapis iframe GAS
+    iframe.addEventListener('load', () => {
+      sendSavedSessionToIframe();
+      setTimeout(sendSavedSessionToIframe, 800);
+      setTimeout(sendSavedSessionToIframe, 2000);
+      setTimeout(sendSavedSessionToIframe, 3500);
+    });
 
     // Terima perintah simpan / hapus / minta sesi dari dalam Google Apps Script
     window.addEventListener('message', (event) => {
