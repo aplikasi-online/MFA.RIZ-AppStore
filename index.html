@@ -23,32 +23,35 @@
 <body>
   <iframe
     id="gasFrame"
-    src="https://script.google.com/macros/s/AKfycbwOmpyTV3JLzrk0WHX8v6B-ImQvmHHS7As5LX1QC64vIe9JU2daBD2qJyv-Z9bnCmpR7Q/exec"
+    src="about:blank"
     allow="geolocation; camera; clipboard-write"></iframe>
   <script>
+    const BASE_GAS_URL = 'https://script.google.com/macros/s/AKfycbwOmpyTV3JLzrk0WHX8v6B-ImQvmHHS7As5LX1QC64vIe9JU2daBD2qJyv-Z9bnCmpR7Q/exec';
     const PWA_SESSION_KEY = 'pwa_appstore_buyer_session';
     const iframe = document.getElementById('gasFrame');
 
-    function sendSavedSessionToIframe() {
+    // Bangun URL iframe langsung dengan ?hp=...&nama=... jika sesi tersimpan di GitHub
+    function buildIframeUrl() {
       try {
         const raw = localStorage.getItem(PWA_SESSION_KEY);
-        if (!raw) return;
-        const session = JSON.parse(raw);
-        if (session && session.hp && iframe.contentWindow) {
-          iframe.contentWindow.postMessage({ type: 'RESTORE_BUYER', session: session }, '*');
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s && s.hp) {
+            const params = new URLSearchParams({
+              hp: String(s.hp),
+              nama: String(s.nama || 'Pembeli')
+            });
+            return BASE_GAS_URL + '?' + params.toString();
+          }
         }
       } catch (_) {}
+      return BASE_GAS_URL;
     }
 
-    // Kirim sesi saat iframe selesai dimuat + retry berkala untuk mengatasi 2 lapis iframe GAS
-    iframe.addEventListener('load', () => {
-      sendSavedSessionToIframe();
-      setTimeout(sendSavedSessionToIframe, 800);
-      setTimeout(sendSavedSessionToIframe, 2000);
-      setTimeout(sendSavedSessionToIframe, 3500);
-    });
+    // Load iframe pertama kali dengan URL yang sudah membawa sesi login
+    iframe.src = buildIframeUrl();
 
-    // Terima perintah simpan / hapus / minta sesi dari dalam Google Apps Script
+    // Terima perintah simpan / hapus sesi dari dalam Google Apps Script
     window.addEventListener('message', (event) => {
       const data = event.data;
       if (!data || typeof data !== 'object') return;
@@ -61,8 +64,6 @@
         try {
           localStorage.removeItem(PWA_SESSION_KEY);
         } catch (_) {}
-      } else if (data.type === 'REQUEST_BUYER') {
-        sendSavedSessionToIframe();
       }
     });
 
