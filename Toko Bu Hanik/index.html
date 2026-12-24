@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#10b981">
+  <title>Toko Bu Hanik</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <style>
+    html, body, iframe {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      border: none; overflow: hidden; background: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="appFrame" src="about:blank" allow="geolocation; camera"></iframe>
+  <script>
+    const BASE_GAS_URL = 'https://script.google.com/macros/s/AKfycbzJkeOJ4AtCbGvJjCqjfmG__3HN1HyfqiCfeFOxUM5371OSVlcktg-ufZLi2ekDL7WC/exec';
+    const SESSION_KEY = 'toko_buhanik_session_v1';
+    const frame = document.getElementById('appFrame');
+
+    function buildUrl() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s && s.noHp) {
+            const params = new URLSearchParams({
+              noHp: String(s.noHp),
+              nama: String(s.namaPelanggan || 'Pelanggan')
+            });
+            return BASE_GAS_URL + '?' + params.toString();
+          }
+        }
+      } catch (e) {}
+      return BASE_GAS_URL;
+    }
+
+    frame.src = buildUrl();
+
+    window.addEventListener('message', function(e) {
+      const data = e.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'SAVE_PELANGGAN' && data.payload) {
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(data.payload)); } catch (_) {}
+      } else if (data.type === 'CLEAR_PELANGGAN') {
+        try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
