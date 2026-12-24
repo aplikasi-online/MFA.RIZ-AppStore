@@ -1,0 +1,17 @@
+{
+  "name": "Tabungan Nikah Kita",
+  "short_name": "Tabungan Nikah Kita",
+  "start_url": "/MFA.RIZ-AppStore/Tabungan%20Lely%20Agus/",
+  "scope": "/MFA.RIZ-AppStore/Tabungan%20Lely%20Agus/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#e11d48",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
