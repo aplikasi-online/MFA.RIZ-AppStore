@@ -1,7 +1,8 @@
 {
   "name": "Toko Bu Hanik",
   "short_name": "Toko Bu Hanik",
-  "start_url": "./",
+  "start_url": "/MFA.RIZ-AppStore/Toko%20Bu%20Hanik/",
+  "scope": "/MFA.RIZ-AppStore/Toko%20Bu%20Hanik/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#10b981",
