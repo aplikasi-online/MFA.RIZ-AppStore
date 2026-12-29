@@ -1,7 +1,8 @@
 {
 "name": "DompetPintar",
 "short_name": "DompetPintar",
-"start_url": "./",
+"start_url": "/MFA.RIZ-AppStore/DompetPintar/",
+"scope": "/MFA.RIZ-AppStore/DompetPintar/",
 "display": "standalone",
 "background_color": "#09090b",
 "theme_color": "#10b981",
